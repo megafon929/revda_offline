@@ -22,101 +22,99 @@
         a { color: #1976D2; text-decoration: none; font-weight: 500; }
         ul, ol { padding-left: 20px; }
         li { margin-bottom: 6px; }
-        code { background: #EEE; padding: 2px 4px; border-radius: 4px; font-family: monospace; }
-        blockquote { border-left: 4px solid #1976D2; margin: 12px 0; padding-left: 12px; color: #555; }
         table { border-collapse: collapse; width: 100%; margin: 16px 0; }
         th, td { border: 1px solid #DDD; padding: 8px; text-align: left; }
         th { background-color: #F2F2F2; }
         hr { margin: 16px 0; border: none; border-top: 1px solid #E0E0E0; }
         .center { text-align: center; }
-        .btn, .btn_bus { display: block; font-weight: 500; padding: 12px; margin-top: 4px; border-radius: 12px; text-align: center; text-decoration: none; }
-        .btn { color: black; border: 2px solid #969696; }
-        .btn_bus { background: blue; color: white; }
+        .btn { color: black; border: 2px solid #969696; display: block; font-weight: 500; padding: 12px; margin-top: 6px; border-radius: 12px; text-align: center; text-decoration: none; }
 
-        @media (prefers-color-scheme: dark) {
-            html { background-color: #121212; }
-            body { color: #E0E0E0; background-color: #121212; }
-            a { color: #8addf8; }
-            code { background: #2A2A2A; }
-            blockquote { border-left-color: #8addf8; color: #B0B0B0; }
-            th, td { border-color: #444; }
-            th { background-color: #232323; }
-            hr { border-top-color: #3A3A3A; }
-            .btn { color: #F0F0F0; border-color: #6A6A6A; }
-            .btn_bus { background: #2F5BD6; color: white; }
-        }
+        html.dark { background-color: #121212; }
+        .dark body { color: #E0E0E0; background-color: #121212; }
+        .dark a { color: #8addf8; }
+        .dark th, .dark td { border-color: #444; }
+        .dark th { background-color: #232323; }
+        .dark hr { border-top-color: #3A3A3A; }
+        .dark pre { background: #2A2A2A !important; }
+        .dark blockquote { color: #B0B0B0 !important; border-left-color: #8addf8 !important; }
+        .dark .btn { color: #F0F0F0; border-color: #6A6A6A; }
+        .dark .btn_bus { background: #2F5BD6; color: white; }
     </style>
+    <script>
+        /* Тема приходит из приложения через #dark / #light: media-запрос prefers-color-scheme
+           есть только в WebView начиная с Chromium 76, на старых устройствах его нет. */
+        (function () {
+            var h = location.hash;
+            var dark = h === '#dark' || (h !== '#light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+            if (dark) document.documentElement.className = 'dark';
+        })();
+    </script>
 </head>
-<body>
+<body data-md="off">
 <div id="content">Загрузка...</div>
 
 <script>
-    /**
-     * Лёгкий офлайн-рендерер markdown (блочный разбор + безопасная обработка инлайна).
-     * Строки, начинающиеся с HTML-тега, пропускаются как есть.
-     */
-    function renderInline(text) {
-        // Не трогаем содержимое HTML-тегов (атрибуты href, class и т.д.)
-        return text.split(/(<[^>]+>)/).map(function (part) {
-            if (part.charAt(0) === '<' && part.charAt(part.length - 1) === '>') return part;
-            return part
-                .replace(/`([^`]+)`/g, '<code>$1</code>')
-                .replace(/\[([^\[\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
-                .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-                .replace(/(^|[^\w])__(.+?)__(?!\w)/g, '$1<strong>$2</strong>')
-                .replace(/\*(?=\S)(.+?)\*/g, '<em>$1</em>');
-        }).join('');
+    /* core_md.js вставлен без изменений; <body data-md="off"> отключает его автозапуск */
+var md = function (s) {
+  var g = function (t) {
+    return t.replace(/\*\*\*(.+?)\*\*\*/g, '<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(\S(?:.*?\S)?)\*/g, '<i>$1</i>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/~~(.+?)~~/g, '<s>$1</s>');
+  };
+  var f = function (t) {
+    var k = [];
+    t = t.replace(/\\([\\*_~\[\]()#+.!|<>-])/g, function (_, c) { return '&#' + c.charCodeAt(0) + ';'; })
+      .replace(/\[\^(.+?)\]|(!?)\[(.*?)\]\((.+?)\)|<[^>]+>/g, function (m, n, i, a, u) {
+        return '\x01' + (k.push(n ? '<sup><a href="#fn-' + n + '" id="fr-' + n + '">' + n + '</a></sup>' : m[0] == '<' ? m : i ? '<img src="' + u + '" alt="' + a + '" style="max-width:100%">' : '<a href="' + u + '">' + g(a) + '</a>') - 1) + '\x01';
+      });
+    return g(t).replace(/\x01(\d+)\x01/g, function (_, n) { return k[n]; });
+  };
+  var L = s.split('\n'), T = L.map(function (x) { return x.trim(); }), o = [], fn = [], i = 0, l, m;
+  var take = function (r) { var a = []; for (; i < T.length && r.test(T[i]); i++) a.push(T[i]); i--; return a; };
+  var list = function () {
+    var h = '', e, st = [], n, t, c;
+    for (; i < L.length && (m = L[i].match(/^(\s*)([*-]|\d+\.) (.*)/)); i++) {
+      n = m[1].length; t = m[2][1] ? 'ol' : 'ul'; c = m[3].match(/^\[([ xX])\] (.*)/);
+      while ((e = st[st.length - 1]) && (e[0] > n || e[0] == n && e[1] != t)) h += '</li></' + st.pop()[1] + '>';
+      if (e && e[0] == n) h += '</li>'; else { st.push([n, t]); h += '<' + t + '>'; }
+      h += c ? '<li style="list-style:none"><input type="checkbox" disabled' + (c[1] == ' ' ? '' : ' checked') + '> ' + f(c[2]) : '<li>' + f(m[3]);
     }
-
-    function parseMarkdown(src) {
-        var lines = String(src).replace(/\r\n?/g, '\n').split('\n');
-        var out = [], para = [], list = [];
-
-        function flushPara() {
-            if (para.length) { out.push('<p>' + para.join('<br>') + '</p>'); para = []; }
-        }
-        function flushList() {
-            if (list.length) { out.push('<ul>' + list.join('') + '</ul>'); list = []; }
-        }
-
-        lines.forEach(function (raw) {
-            var line = raw.replace(/\s+$/, '');
-            var m;
-            if (!line.trim()) { flushPara(); flushList(); return; }
-            if ((m = /^(#{1,3})\s+(.*)$/.exec(line))) {
-                flushPara(); flushList();
-                out.push('<h' + m[1].length + '>' + renderInline(m[2]) + '</h' + m[1].length + '>');
-            } else if (/^\s*-{3,}\s*$/.test(line)) {
-                flushPara(); flushList();
-                out.push('<hr>');
-            } else if ((m = /^\s*[-*]\s+(.*)$/.exec(line))) {
-                flushPara();
-                list.push('<li>' + renderInline(m[1]) + '</li>');
-            } else if ((m = /^>\s?(.*)$/.exec(line))) {
-                flushPara(); flushList();
-                out.push('<blockquote>' + renderInline(m[1]) + '</blockquote>');
-            } else if (/^\s*<\/?(div|p|ul|ol|table|tr|td|th|thead|tbody|h[1-6]|blockquote|hr|center)\b/i.test(line)) {
-                // Блочный HTML — пропускаем без обёртки в <p>
-                flushPara(); flushList();
-                out.push(line.trim());
-            } else if (/^\s*<[a-zA-Z\/]/.test(line)) {
-                // Строчный HTML (например, кнопки-ссылки)
-                flushPara(); flushList();
-                out.push('<p>' + renderInline(line.trim()) + '</p>');
-            } else {
-                flushList();
-                para.push(renderInline(line.trim()));
-            }
-        });
-        flushPara(); flushList();
-        return out.join('\n');
+    i--;
+    return h + st.reverse().map(function (x) { return '</li></' + x[1] + '>'; }).join('');
+  };
+  var row = function (x, t) {
+    return '<tr>' + x.replace(/\\\|/g, '&#124;').replace(/^\||\|$/g, '').split('|').map(function (c) { return '<' + t + ' style="border:1px solid #ccc;padding:6px;text-align:left;word-break:break-word">' + f(c.trim()) + '</' + t + '>'; }).join('') + '</tr>';
+  };
+  for (; i < L.length; i++) {
+    if (!(l = T[i])) continue;
+    if (l.slice(0, 3) == '```') {
+      var a = [];
+      for (i++; i < L.length && T[i].slice(0, 3) != '```'; i++) a.push(L[i]);
+      o.push('<pre style="background:#f5f5f5;padding:10px;overflow:auto;border-radius:4px"><code>' + a.join('\n').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code></pre>');
     }
+    else if (/^(---|\+\+\+)$/.test(l)) o.push(l[0] == '-' ? '<hr>' : '<br>');
+    else if (l[0] == '<') o.push(l);
+    else if (m = l.match(/^(#{1,6})\s+(.*)/)) o.push('<h' + m[1].length + '>' + f(m[2]) + '</h' + m[1].length + '>');
+    else if (m = l.match(/^\[\^(.+?)\]:\s*(.*)/)) fn.push('<p id="fn-' + m[1] + '" style="font-size:.9em"><sup>' + m[1] + '</sup> ' + f(m[2]) + ' <a href="#fr-' + m[1] + '">&uarr;</a></p>');
+    else if (/^([*-]|\d+\.) /.test(l)) o.push(list());
+    else if (/^(>|&gt;)/.test(l)) o.push('<blockquote style="margin:8px 0;padding:4px 12px;border-left:3px solid #ccc;color:#555">' + take(/^(>|&gt;)/).map(function (x) { return '<p>' + f(x.replace(/^(>|&gt;) ?/, '')) + '</p>'; }).join('') + '</blockquote>');
+    else if (l[0] == '|') o.push('<table style="table-layout:fixed;width:100%;border-collapse:collapse">' + take(/^\|/).filter(function (x) { return !/^[\s|:-]+$/.test(x); }).map(function (x, j) { return row(x, j ? 'td' : 'th'); }).join('') + '</table>');
+    else o.push('<p>' + f(l) + '</p>');
+  }
+  if (fn.length) o = o.concat('<hr>', fn);
+  return o.join('\n');
+};
+typeof module != 'undefined' && (module.exports = md);
+if (typeof document != 'undefined') (function (b, s) {
+  if (b.dataset.md != 'off') {
+    s.forEach(function (x) { b.removeChild(x); });
+    b.innerHTML = md(b.innerHTML);
+    s.forEach(function (x) { b.appendChild(x); });
+  }
+})(document.body, Array.prototype.slice.call(document.body.querySelectorAll('script')));
 
     /** Вызывается из Kotlin: принимает markdown обычной строкой */
     function renderMarkdown(markdownText) {
         try {
-            document.getElementById('content').innerHTML = parseMarkdown(markdownText);
+            document.getElementById('content').innerHTML = md(String(markdownText).replace(/\r\n?/g, '\n'));
             window.scrollTo(0, 0);
         } catch (err) {
             document.getElementById('content').textContent = 'Ошибка рендеринга: ' + err.message;

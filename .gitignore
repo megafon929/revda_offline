@@ -1,0 +1,11 @@
+# ключи и локальные настройки — не публиковать
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# сборка
+build/
+.gradle/
+.idea/
+*.iml

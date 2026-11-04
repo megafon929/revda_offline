@@ -21,8 +21,8 @@ android {
         applicationId = "ru.m929.offline_revda"
         minSdk = 21 // Android 5.0
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.14_beta"
+        versionCode = 6
+        versionName = "1.0.5"
         // Только нужные языки — меньше размер APK
         androidResources.localeFilters += listOf("ru", "en")
     }
@@ -35,7 +35,8 @@ android {
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
             create("release") {
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                // путь от корня проекта (рядом с keystore.properties); абсолютный путь тоже подойдёт
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -57,6 +58,16 @@ android {
         }
     }
 
+    // Служебные метаданные зависимостей в APK не нужны
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    packaging {
+        resources.excludes += setOf("/META-INF/*.version", "/kotlin-tooling-metadata.json", "/DebugProbesKt.bin")
+    }
+
     lint {
         checkReleaseBuilds = false
         abortOnError = false
@@ -66,11 +77,13 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
+        // Без служебных проверок null на границах Kotlin: меньше кода в dex
+        freeCompilerArgs.addAll("-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions")
     }
 }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-ktx:1.9.3")
+    // Без AppCompat и ktx-обёрток: используются только ComponentActivity и WindowCompat
+    implementation("androidx.activity:activity:1.9.3")
+    implementation("androidx.core:core:1.15.0")
 }
