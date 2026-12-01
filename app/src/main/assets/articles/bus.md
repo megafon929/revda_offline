@@ -4,13 +4,15 @@
 
 <a class="btn" href="/2-9.md">Автобус 2/9</a>
 
-<a class="btn" href="/3-8.md">Автобус 3/8</a>
+<a class="btn" href="/3.md">Автобус 3</a>
 
 <a class="btn" href="/4.md">Автобус 4</a>
 
 <a class="btn" href="/5.md">Автобус 5</a>
 
 <a class="btn" href="/7.md">Автобус 7</a>
+
+<a class="btn" href="/8.md">Автобус 8</a>
 
 <a class="btn" href="/101.md">Автобус 101</a>
 
