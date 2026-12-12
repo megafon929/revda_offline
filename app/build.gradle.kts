@@ -21,8 +21,8 @@ android {
         applicationId = "ru.m929.offline_revda"
         minSdk = 21 // Android 5.0
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.2.0"
+        versionCode = 9
+        versionName = "1.2.1"
         // Только нужные языки — меньше размер APK
         androidResources.localeFilters += listOf("ru", "en")
     }
