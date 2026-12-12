@@ -54,6 +54,7 @@
 <div id="content">Загрузка...</div>
 
 <script>
+    /* core_md.js вставлен без изменений; <body data-md="off"> отключает его автозапуск */
 var md = function (s) {
   'use strict';
 
@@ -67,6 +68,8 @@ var md = function (s) {
     if (/^(\/|#|\?|\.\/|\.\.\/)/.test(url) && !/^\/\//.test(url)) return url;
     return '';
   };
+
+  /* Inline-разметка: сначала защищаем код и ссылки, затем экранируем обычный текст. */
   var inline = function (text) {
     var tokens = [];
     var hold = function (html) {
@@ -141,9 +144,22 @@ var md = function (s) {
     return html;
   };
   var splitTableRow = function (line) {
-    return line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map(function (cell) {
-      return cell.replace(/\\\|/g, '|').trim();
-    });
+    /* Разделяем ячейки без lookbehind: он не поддерживается старыми Android WebView. */
+    var source = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+    var cells = [], cell = '', escaped = false;
+    for (var n = 0; n < source.length; n++) {
+      var ch = source.charAt(n);
+      if (ch === '|' && !escaped) {
+        cells.push(cell.replace(/\\\|/g, '|').trim());
+        cell = '';
+      } else {
+        cell += ch;
+      }
+      if (ch === '\\') escaped = !escaped;
+      else escaped = false;
+    }
+    cells.push(cell.replace(/\\\|/g, '|').trim());
+    return cells;
   };
 
   for (; i < lines.length; i++) {
@@ -186,11 +202,12 @@ var md = function (s) {
       });
       out.push(table + '</tbody></table>');
     } else if (line.charAt(0) === '<') {
+      /* Встроенный HTML используется локальными статьями для кнопок навигации. */
       out.push(raw);
     } else {
       var paragraph = [line];
       while (i + 1 < lines.length && lines[i + 1].trim() &&
-        !/^(#{1,6}\s|```|~~~|---$|\*\*\*$|___$|>|\[\^[^\]]+\]:)/.test(lines[i + 1].trim()) &&
+        !/^(#{1,6}\s|```|~~~|---$|\*\*\*$|___$|>|<|\[\^[^\]]+\]:)/.test(lines[i + 1].trim()) &&
         !isList(lines[i + 1].trim()) && !(lines[i + 1].trim().charAt(0) === '|' && i + 2 < lines.length && isTableSeparator(lines[i + 2]))) {
         paragraph.push(lines[++i].trim());
       }
