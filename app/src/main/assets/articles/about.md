@@ -19,5 +19,6 @@
 ---
 
 <a href="/license.md">Лицензия исходного кода</a>
-
+<br>
+<br>
 <a href="/Terms_of_Service.md">Политика конфиденциальности</a>
