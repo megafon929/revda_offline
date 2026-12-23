@@ -9,5 +9,5 @@
 <a class="btn" href="/veterinary.md">🐱 Ветеринарные клиники</a>
 <a class="btn" href="/about.md">💾 О Приложении</a>
 <br>
-<div class="center">Версия: 1.2.0 01.12.2026</div>
+<div class="center">Версия: 1.2.2 24.12.2026</div>
 <div class="center">Данные актуальны на 01.12.2026</div>
